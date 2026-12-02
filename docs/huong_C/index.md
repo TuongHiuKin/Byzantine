@@ -4,6 +4,79 @@
 
 Tập test được khoá bằng `KHOA.json` (01:30, 02/12/2026) và chỉ chấm một lần.
 
+## 0. Chứng minh claim: FedAvg kém hơn Local-only {#chung-minh-claim}
+
+!!! quote "Yêu cầu của thầy"
+    "FedAvg cho kết quả kém hơn cả Local-only, tức là điều kiện tiên quyết để chạy ma trận đã không được thoả mãn ==> chứng minh cái này em nha. 1 claim có thể kết luận."
+
+### Điều kiện tiên quyết
+
+Ma trận tấn công × bộ gộp chỉ có ý nghĩa khi học liên kết **có ích**, tức là FedAvg sạch (không tấn công) phải tốt hơn việc mỗi client tự học trên dữ liệu của mình (Local-only). Nếu FedAvg sạch đã kém Local-only thì câu hỏi "bộ gộp nào giữ được lợi ích của FL khi bị tấn công" không còn lợi ích nào để giữ.
+
+### Claim
+
+!!! success "Claim (đã kiểm chứng trên tập test khoá)"
+    Trên PeMS San Diego 2019 với 22 client chia theo hành lang, **FedAvg sạch kém Local-only**: MAE 42,38 so với 37,22 (**+13,9 %**). FedAvg kém hơn ở **10/10 seed** (Wilcoxon ghép cặp theo seed, p = 0,002) và ở **cả 22/22 client**. Vì vậy điều kiện tiên quyết để chạy ma trận **không được thoả mãn**.
+
+### Bằng chứng
+
+| Kiểm tra | Kết quả trên test | Kết quả trên validation |
+|---|---|---|
+| MAE Local-only (trung bình 10 seed) | 37,22 | 37,76 |
+| MAE FedAvg sạch | 42,38 | 44,26 |
+| Chênh lệch FedAvg so với Local-only | +13,9 % | +17,2 % |
+| Số seed FedAvg kém hơn | 10/10 (từ +12,2 % đến +15,6 %) | 10/10 (từ +15,6 % đến +19,0 %) |
+| Wilcoxon ghép cặp theo seed | p = 0,002 | p = 0,002 |
+| Số client FedAvg kém hơn (trung bình seed) | 22/22 | 22/22 |
+| Số cặp (client, seed) FedAvg kém hơn | 220/220 | 220/220 |
+| Centralized (gộp toàn bộ dữ liệu) so với Local-only | +9,2 %, kém ở 10/10 seed | +11,7 %, kém ở 10/10 seed |
+
+Kết quả giống nhau trên hai tập dữ liệu tách biệt (validation dùng để chốt thiết kế, test chỉ chấm một lần), nên đây không phải do một lần chạy may rủi.
+
+Ngay cả Centralized, tức là gộp hết dữ liệu về một chỗ mà không có vấn đề gì về quyền riêng tư hay tấn công, cũng kém Local-only. Điều này cho thấy nguyên nhân nằm ở bản chất dữ liệu: các hành lang có lưu lượng khác nhau nhiều, nên một mô hình chung không dự báo tốt bằng mô hình riêng cho từng hành lang. Nguyên nhân không nằm ở thuật toán FedAvg.
+
+### Theo từng client (MAE trung bình 10 seed)
+
+| Client (hành lang) | Local-only (test) | FedAvg (test) | Chênh lệch (test) | Seed FedAvg kém hơn (test) | Chênh lệch (validation) |
+|---|---|---|---|---|---|
+| I15-N-N | 47,56 | 51,83 | +9,0 % | 10/10 | +15,6 % |
+| I15-S-S | 47,07 | 52,03 | +10,5 % | 10/10 | +16,2 % |
+| I5-N-N | 40,46 | 42,34 | +4,6 % | 10/10 | +7,8 % |
+| I5-S-S | 44,34 | 45,85 | +3,4 % | 10/10 | +5,8 % |
+| I8-E-E | 37,19 | 41,72 | +12,2 % | 10/10 | +13,9 % |
+| I8-W-W | 38,36 | 41,54 | +8,3 % | 10/10 | +11,1 % |
+| I805-N-N | 38,00 | 40,87 | +7,6 % | 10/10 | +8,7 % |
+| I805-S-S | 41,56 | 47,41 | +14,1 % | 10/10 | +17,7 % |
+| I905-E-E | 16,81 | 34,51 | +105,3 % | 10/10 | +80,9 % |
+| I905-W-W | 15,97 | 34,33 | +115,0 % | 10/10 | +117,0 % |
+| SR125-N-N | 25,64 | 34,11 | +33,0 % | 10/10 | +32,6 % |
+| SR125-S-S | 22,32 | 32,03 | +43,5 % | 10/10 | +48,4 % |
+| SR163-N-N | 38,66 | 47,23 | +22,2 % | 10/10 | +32,9 % |
+| SR163-S-S | 39,51 | 46,48 | +17,7 % | 10/10 | +23,4 % |
+| SR52-E-E | 24,77 | 33,10 | +33,7 % | 10/10 | +36,6 % |
+| SR52-W-W | 22,34 | 31,20 | +39,7 % | 10/10 | +37,5 % |
+| SR56-E-E | 15,41 | 31,34 | +103,4 % | 10/10 | +100,8 % |
+| SR56-W-W | 16,72 | 32,13 | +92,1 % | 10/10 | +95,7 % |
+| SR78-E-E | 28,41 | 31,87 | +12,2 % | 10/10 | +13,5 % |
+| SR78-W-W | 25,95 | 30,03 | +15,7 % | 10/10 | +17,4 % |
+| SR94-E-E | 32,24 | 42,15 | +30,7 % | 10/10 | +36,2 % |
+| SR94-W-W | 32,70 | 36,86 | +12,7 % | 10/10 | +14,0 % |
+
+Các client lưu lượng thấp (I905, SR56, SR125, SR52) bị thiệt nhiều nhất, có nơi MAE tăng gấp đôi, vì mô hình chung bị kéo theo các hành lang lớn như I15 và I5.
+
+### Vì sao tin được kết quả này
+
+- Tập test bị khoá bằng `KHOA.json` lúc 01:30 ngày 02/12/2026. File này ghi lại mọi tiêu chí và mã SHA-256 của `fl.py`, `quet_cuong_do.py`, `phan_tich_C.py`. Cả ba mã băm vẫn khớp sau khi chạy (xem mục 5). Kết quả test được chạy sau thời điểm khoá và chỉ chấm một lần.
+- 10 seed, so sánh ghép cặp theo seed, kiểm định hai phía.
+- Hướng C dùng giao thức riêng, khoá trong `KHOA.json` (120 vòng, so với Local-only, hiệu chỉnh Holm trong từng ô), tách biệt với trang PROTOCOL chốt ngày 25/11.
+- Dữ liệu thô nằm trong repo `chay_lai/ket_qua_test/cong.csv` và `cong_theo_client.csv`.
+
+### Hệ quả
+
+Vì điều kiện tiên quyết không thoả, câu hỏi nghiên cứu được đổi thành **"phòng thủ phải trả giá bao nhiêu so với Local-only"** (hướng C). Các mục bên dưới cho thấy: khi không bị tấn công, mọi bộ gộp đều kém Local-only từ khoảng 14 % đến 22 %. Khi bị tấn công, mức kém nằm trong khoảng 13,5 % đến 79 % tuỳ từng ô (xem mục 2). Các bộ gộp chống Byzantine (Median, Krum…) chỉ có lợi hơn FedAvg khi tấn công đủ mạnh, nhưng vẫn không bằng Local-only. Trên dữ liệu này **không thể kết luận "FL tốt hơn học cục bộ"**.
+
+---
+
 !!! info "Kết luận chính"
     Trên dữ liệu này **FedAvg sạch đã kém Local-only** (MAE 42,38 so với 37,22, tức **+13,9 %**), nên điều kiện tiên quyết để so sánh các bộ gộp chống Byzantine bằng ma trận "điểm gãy so với Local-only" **không được thoả mãn**.
 

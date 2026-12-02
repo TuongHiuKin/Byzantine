@@ -32,7 +32,7 @@ SO_BAI_MOI_CAP_NHAT = 15
 # Mẫu là đường dẫn trong docs/, dùng ký tự * như glob.
 THANH_VIEN_CO_DINH = [
     ("Kiên", ["index.md", "khao-sat-lien-quan.md", "benchmark-ban-23-11.md",
-              "tai-lieu-chinh/*.md", "cau-hoi/*.md"]),
+              "tai-lieu-chinh/*.md", "cau-hoi/*.md", "huong_C/*.md"]),
     ("Huy", ["nghien-cuu/*.md"]),
 ]
 # Trang giới thiệu của một mục, không tính là bài.

@@ -18,6 +18,12 @@ Ma trận tấn công × bộ gộp chỉ có ý nghĩa khi học liên kết **
 !!! success "Claim (đã kiểm chứng trên tập test khoá)"
     Trên PeMS San Diego 2019 với 22 client chia theo hành lang, **FedAvg sạch kém Local-only**: MAE 42,38 so với 37,22 (**+13,9 %**). FedAvg kém hơn ở **10/10 seed** (Wilcoxon ghép cặp theo seed, p = 0,002) và ở **cả 22/22 client**. Vì vậy điều kiện tiên quyết để chạy ma trận **không được thoả mãn**.
 
+!!! note "Cách tính MAE"
+    MAE ở đây là MAE gộp trên toàn bộ mẫu của tập test, nên client nhiều dữ liệu có trọng số lớn hơn. Nếu lấy trung bình đều 22 client thì MAE Local-only là 31,45 (FedAvg vẫn kém ở 22/22 client, xem bảng theo client).
+
+!!! note "Về giá trị p"
+    Với Wilcoxon chính xác và 10 cặp seed, p hai phía nhỏ nhất có thể đạt là 2/2¹⁰ ≈ 0,002, chỉ xảy ra khi cả 10 seed cùng chiều. Vì vậy p = 0,002 nghĩa là 10/10 seed cùng chiều; 0,0078 là mức sàn đó sau hiệu chỉnh Holm (m = 4).
+
 ### Bằng chứng
 
 | Kiểm tra | Kết quả trên test | Kết quả trên validation |
@@ -92,6 +98,9 @@ Vì điều kiện tiên quyết không thoả, câu hỏi nghiên cứu đượ
 | Centralized (gộp toàn bộ dữ liệu) | 40,64 | +9,2 % |
 | FedAvg | 42,38 | +13,9 % |
 
+!!! note "Cách tính MAE"
+    MAE ở đây là MAE gộp trên toàn bộ mẫu của tập test, nên client nhiều dữ liệu có trọng số lớn hơn. Nếu lấy trung bình đều 22 client thì MAE Local-only là 31,45 (FedAvg vẫn kém ở 22/22 client, xem bảng theo client).
+
 ## 2. Cái giá phòng thủ
 
 Mỗi ô là **(MAE bộ gộp − MAE Local-only) / MAE Local-only**. Phần trăm trong tên cột là tỉ lệ client xấu; số càng lớn càng kém Local-only. Tấn công đã hiệu chỉnh để làm tăng 50 % MAE trên mô hình của chính client xấu.
@@ -100,11 +109,11 @@ Mỗi ô là **(MAE bộ gộp − MAE Local-only) / MAE Local-only**. Phần tr
 |---|---|---|---|---|---|---|---|---|---|---|
 | **FedAvg** | +13,9 % | +15,5 % | +16,3 % | +22,0 % | +16,5 % | +18,4 % | +25,8 % | +15,8 % | +18,4 % | +22,9 % |
 | **Median** | +15,7 % | +17,5 % | +18,0 % | +23,3 % | +18,3 % | +24,3 % | +44,9 % | +14,3 % | +13,5 % | +13,7 % |
-| **Trimmed Mean** | +16,8 % | +18,2 % | +18,7 % | gãy\* | +20,3 % | +25,4 % | gãy\* | +15,2 % | +14,0 % | gãy\* |
+| **Trimmed Mean** | +16,8 % | +18,2 % | +18,7 % | loại\* | +20,3 % | +25,4 % | loại\* | +15,2 % | +14,0 % | loại\* |
 | **Krum** | +21,6 % | +22,4 % | +21,1 % | +19,2 % | +24,6 % | +22,6 % | +79,1 % | +23,7 % | +24,4 % | +27,3 % |
 | **Centered Clipping** | +19,2 % | +20,2 % | +20,9 % | +27,7 % | +21,2 % | +25,2 % | +34,6 % | +18,2 % | +17,2 % | +18,9 % |
 
-\* Trimmed Mean với β = 0,2 không xử lý được 30 % client xấu, ghi là "gãy theo thiết kế" và bỏ khỏi so sánh.
+\* Trimmed Mean (β = 0,2) ở mức 30 % client xấu vẫn chạy đủ 10 seed, nhưng bị loại khỏi so sánh theo luật đã khoá trước trong `KHOA.json`: 7 client xấu nhiều hơn số client mà β = 0,2 cắt được mỗi phía (⌊0,2 × 22⌋ = 4), nên bộ gộp này nằm ngoài giới hạn đảm bảo theo thiết kế. Số tham khảo (không dùng để kết luận): sign-flip +24,4 %, ALIE +41,8 %, nhân k +14,5 % so với Local-only.
 
 ## 3. Quét cường độ tấn công (20 % client xấu)
 
@@ -142,6 +151,11 @@ Khi tấn công mạnh hơn, các bộ gộp chống Byzantine **thắng FedAvg 
 | Sign-flip | 16 | Krum | 45,66 | +22,7 % | −100,0 % | 0,008 |
 | Sign-flip | 16 | Trimmed Mean | 46,15 | +24,0 % | −100,0 % | 0,008 |
 | Sign-flip | 16 | FedAvg | 5,93 × 10¹⁰ | nổ (≫) | — | — |
+
+Các bộ gộp chống Byzantine có MAE trung bình thấp hơn FedAvg ở cả 24/24 ô, nhưng chỉ 22/24 ô có ý nghĩa thống kê sau Holm: ở ALIE z = 3, Centered Clipping (p = 0,055) và Trimmed Mean (p = 0,32) không khác FedAvg có ý nghĩa.
+
+!!! note "Về giá trị p"
+    Với Wilcoxon chính xác và 10 cặp seed, p hai phía nhỏ nhất có thể đạt là 2/2¹⁰ ≈ 0,002, chỉ xảy ra khi cả 10 seed cùng chiều. Vì vậy p = 0,002 nghĩa là 10/10 seed cùng chiều; 0,0078 là mức sàn đó sau hiệu chỉnh Holm (m = 4). Trong bảng, 0,0078 được làm tròn thành 0,008.
 
 ## 4. Giới hạn
 

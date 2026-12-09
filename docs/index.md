@@ -5,6 +5,9 @@ hide:
 
 # Tiêu chí đánh giá dữ liệu và kế hoạch giả lập đầu tiên
 
+!!! info "Đợt nộp tháng 12/2026"
+    Bài full paper của nhóm dùng **kết quả đã chạy xong trên dữ liệu đo thật PeMS San Diego 2019** (LargeST), tập test khoá ngày 02/12 và 08/12/2026. Nhóm **không dùng dữ liệu giả lập và không dùng đợt chạy toàn LargeST đang diễn ra** cho bài nộp này; đợt đó là bước tiếp theo theo [kịch bản thí nghiệm 09/12](tai-lieu-chinh/kich-ban-thi-nghiem-09-12.md). Những gì đã chốt cho bài nằm ở trang [Nội dung đã chốt cho paper](tai-lieu-chinh/noi-dung-paper-da-chot.md) để thầy kiểm tra.
+
 *Benchmark đánh giá dữ liệu cho Federated Learning chống tấn công Byzantine trên dữ liệu giao thông · cập nhật 24/11/2026*
 
 **Đọc nhanh:**
